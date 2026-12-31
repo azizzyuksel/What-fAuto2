@@ -324,7 +324,7 @@ async function generateAI(){
     $("aiBtn").disabled=true;
     status("aiStatus","Gemini senaryo üretiyor...");
 
-    const {data,error}=await client.functions.invoke("whatif-generate");
+    const {data,error}=await client.functions.invoke("clever-endpoint");
 
     if(error) throw error;
     if(!data || !data.scenario) throw new Error(data?.error || "Senaryo üretilemedi.");
