@@ -201,10 +201,8 @@ function getPassword(){
 }
 
 function emailRedirect(){
-  // Uygulama HTTPS üzerinde yayınlandığında mevcut uygulama adresini kullan.
-  if(location.protocol==="https:") return location.origin;
-  // Yerel dosyada özel yönlendirme vermiyoruz; Supabase Site URL kullanılır.
-  return undefined;
+  return "https://azizzyuksel.github.io/What-fAuto2/";
+}
 }
 
 async function register(){
