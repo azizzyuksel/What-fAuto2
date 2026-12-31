@@ -79,7 +79,10 @@ footer{color:#747d8d;text-align:center;font-size:12px;padding:20px}
 </section>
 
 <section id="appCard" class="card hidden">
-<h2>03 / Yeni What If senaryosu</h2>
+<button id="aiBtn" onclick="generateAI()">
+🤖 AI Senaryo Üret
+</button>
+<div id="aiStatus" class="status"></div>
 <label>Senaryo başlığı</label>
 <input id="scenarioTitle" placeholder="What If The Moon Disappeared?">
 <label>Fikir / Ön kabul</label>
@@ -313,6 +316,46 @@ async function logout(){
   }
 }
 
+async function generateAI(){
+  try{
+    requireClient();
+    if(!currentUser) throw new Error("Önce giriş yap.");
+
+    $("aiBtn").disabled=true;
+    status("aiStatus","Gemini senaryo üretiyor...");
+
+    const {data,error}=await client.functions.invoke("whatif-generate");
+
+    if(error) throw error;
+    if(!data || !data.scenario) throw new Error(data?.error || "Senaryo üretilemedi.");
+
+    const s=data.scenario;
+
+    $("scenarioTitle").value=s.title || "";
+    $("premise").value=s.premise || "";
+    $("script").value=s.script || "";
+
+    const {error:dbError}=await client.from("scenarios").insert({
+      title:s.title,
+      premise:s.premise,
+      script:s.script,
+      scene_plan:s.scene_plan || "",
+      user_id:currentUser.id,
+      status:"draft"
+    });
+
+    if(dbError) throw dbError;
+
+    status("aiStatus","Senaryo üretildi ve Supabase'e kaydedildi!","ok");
+    await loadScenarios();
+
+  }catch(e){
+    status("aiStatus","Hata: "+e.message,"err");
+  }finally{
+    $("aiBtn").disabled=false;
+  }
+}
+  
 async function saveScenario(){
   try{
     requireClient();
